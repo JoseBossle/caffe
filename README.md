@@ -1,69 +1,29 @@
-# CAFFE — CSS Automation For Front End
+# CAFFE - CSS Automation For Front End
 
-Biblioteca front-end nativa (**HTML5 + CSS3 + JavaScript ES6+**), sem *build step* e sem dependências externas, construída sobre três pilares: **CSS Cascade Layers** para controle determinístico de especificidade, **Design Tokens** via Custom Properties e um **motor de automação de UI** baseado inteiramente em delegação de eventos.
+Biblioteca front-end nativa (HTML5, CSS3 e JavaScript ES6+), sem build step e sem dependências externas, projetada para estruturar interfaces web modernas com o mínimo de arquivos, cascata determinística, acessibilidade nativa e zero CSS inline.
 
-O objetivo do CAFFE não é competir com *frameworks* utilitários (Tailwind) ou bibliotecas de componentes pesadas (Bootstrap), mas entregar uma base arquitetural mínima, auditável e segura para projetos que exigem HTML/CSS/JS puro com cascata previsível, acessibilidade nativa e zero *binding* manual de eventos.
+Versão atual: 1.2.0
+Demonstração ao vivo: https://josebossle.github.io/caffe/
+Documentação completa: https://josebossle.github.io/caffe/docs.html
+Repositório: https://github.com/JoseBossle/caffe
 
-**Versão atual:** `1.2.0` (veja o [CHANGELOG](CHANGELOG.md) e a [Licença MIT](LICENSE)).
+## 1. O Problema que a Biblioteca Resolve
 
----
+Projetos web construídos com HTML, CSS e JavaScript puros frequentemente enfrentam três gargalos:
 
-## Sumário
+1. Conflitos de especificidade e cascata imprevisível: folhas de estilo crescem sem hierarquia clara, levando ao uso abusivo de !important e estilos inline (style="...") difíceis de manter e incompatíveis com políticas restritivas de segurança (CSP).
+2. Acoplamento excessivo a frameworks pesados: ferramentas baseadas em etapas de compilação (build steps), dezenas de pacotes transitórios ou centenas de classes utilitárias aumentam a superfície de ataque (supply chain) e o custo de manutenção em sites institucionais, landing pages, portfólios e aplicações back-end tradicionais.
+3. Interatividade repetitiva e acessibilidade negligenciada: componentes comuns, como modais, menus off-canvas, abas, dropdowns, alternância de tema e carrosséis, costumam exigir scripts isolados por página, quase sempre sem focus trap, navegação por teclado ou atributos WAI-ARIA adequados.
 
-- [Início rápido](#início-rápido)
-- [Estrutura de diretórios](#estrutura-de-diretórios)
-- [Arquitetura](#arquitetura)
-  - [Camadas CSS](#camadas-css)
-  - [Design Tokens e Breakpoints](#design-tokens-e-breakpoints)
-  - [Motor de automação UIEngine](#motor-de-automação-uiengine)
-- [Referência de Layout e Componentes](#referência-de-layout-e-componentes)
-- [Temas Claro e Escuro](#temas-claro-e-escuro)
-- [Acessibilidade](#acessibilidade)
-- [Segurança e CSP](#segurança-e-csp)
-- [Compatibilidade](#compatibilidade)
-- [Roadmap](#roadmap)
-- [Licença](#licença)
+O CAFFE resolve esse cenário entregando um núcleo enxuto, auditável e autossuficiente que automatiza layout, temas e comportamentos interativos sem sacrificar o controle do desenvolvedor.
 
----
+## 2. Proposta Arquitetural
 
-## Início rápido
+A arquitetura do CAFFE separa estrutura global, componentes interativos e identidade visual do projeto em poucos arquivos, governados por três decisões técnicas centrais.
 
-```html
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Projeto com CAFFE</title>
-  <link rel="stylesheet" href="css/index.css">
-</head>
-<body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+### Camadas CSS (@layer)
 
-  <header class="main-header">
-    <div class="section-container nav-wrapper">
-      <a href="#inicio" class="header-brand">
-        <span class="brand-title">CAFFE</span>
-      </a>
-      <button type="button" data-theme-toggle class="btn btn-outline btn-sm">Tema</button>
-    </div>
-  </header>
+A prioridade da cascata é declarada uma única vez no topo de css/core/core.css:
 
-  <main id="conteudo" class="section-main">
-    <div class="section-container u-stack">
-      <h1>Olá, CAFFE</h1>
-      <button type="button" class="btn btn-primary" data-toggle="#modal-exemplo">Abrir Modal</button>
-    </div>
-  </main>
-
-  <div id="modal-exemplo" class="modal">
-    <div class="modal__content u-stack" role="dialog" aria-modal="true">
-      <h2>Modal Nativo</h2>
-      <p>Focus trap automático, fechamento por Esc ou backdrop e restauração de foco.</p>
-      <button type="button" class="btn btn-outline" data-toggle="#modal-exemplo">Fechar</button>
-    </div>
-  </div>
-
-  <script src="js/core-js/index.js" type="module"></script>
-</body>
-</html>
+```css
+@layer base, layout, components, utilities, theme;
