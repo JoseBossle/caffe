@@ -4,7 +4,7 @@ Biblioteca front-end nativa (**HTML5 + CSS3 + JavaScript ES6+**), sem *build ste
 
 O objetivo do CAFFE não é competir com *frameworks* utilitários (Tailwind) ou bibliotecas de componentes pesadas (Bootstrap), mas entregar uma base arquitetural mínima, auditável e segura para projetos que exigem HTML/CSS/JS puro com cascata previsível, acessibilidade nativa e zero *binding* manual de eventos.
 
-**Versão atual:** `1.1.1` (veja o [CHANGELOG](CHANGELOG.md) e a [Licença MIT](LICENSE)).
+**Versão atual:** `1.2.0` (veja o [CHANGELOG](CHANGELOG.md) e a [Licença MIT](LICENSE)).
 
 ---
 
@@ -13,12 +13,12 @@ O objetivo do CAFFE não é competir com *frameworks* utilitários (Tailwind) ou
 - [Início rápido](#início-rápido)
 - [Estrutura de diretórios](#estrutura-de-diretórios)
 - [Arquitetura](#arquitetura)
-  - [1. Camadas CSS (`@layer`)](#1-camadas-css-layer)
-  - [2. Design Tokens e Breakpoints](#2-design-tokens-e-breakpoints)
-  - [3. Motor de automação (`UIEngine`)](#3-motor-de-automação-uiengine)
-- [Referência de Layout, Componentes e Utilitários](#referência-de-layout-componentes-e-utilitários)
-- [Temas (Light / Dark)](#temas-light--dark)
-- [Acessibilidade (WCAG)](#acessibilidade-wcag)
+  - [Camadas CSS](#camadas-css)
+  - [Design Tokens e Breakpoints](#design-tokens-e-breakpoints)
+  - [Motor de automação UIEngine](#motor-de-automação-uiengine)
+- [Referência de Layout e Componentes](#referência-de-layout-e-componentes)
+- [Temas Claro e Escuro](#temas-claro-e-escuro)
+- [Acessibilidade](#acessibilidade)
 - [Segurança e CSP](#segurança-e-csp)
 - [Compatibilidade](#compatibilidade)
 - [Roadmap](#roadmap)
