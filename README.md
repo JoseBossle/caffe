@@ -7,7 +7,7 @@ Demonstração ao vivo: https://josebossle.github.io/caffe/
 Documentação completa: https://josebossle.github.io/caffe/docs.html
 Repositório: https://github.com/JoseBossle/caffe
 
-## 1. O Problema que a Biblioteca Resolve
+## 1. O Problema que a Biblioteca Resolve 
 
 Projetos web construídos com HTML, CSS e JavaScript puros frequentemente enfrentam três gargalos:
 
