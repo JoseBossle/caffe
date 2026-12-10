@@ -3,15 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CAFFE 1.1.1 - Documentação Oficial</title>
-
-    <!-- Tema: lê a escolha salva ANTES do CSS, evitando o flash do tema errado. -->
-    <script>
-        try {
-            var t = localStorage.getItem('caffe-theme');
-            if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-        } catch (e) { /* storage indisponível: segue com o padrão */ }
-    </script>
+    <title>CAFFE 1.2.0 - Documentação Oficial</title>
     <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
@@ -21,10 +13,10 @@
     <header class="main-header">
         <div class="section-container nav-wrapper">
             <a href="index.html" class="header-brand">
-                <span class="brand-title">CAFFE 1.1.1</span>
+                <span class="brand-title">CAFFE 1.2.0</span>
             </a>
 
-            <button class="nav-toggle-btn" data-toggle="#mobile-menu" aria-label="Menu">
+            <button type="button" class="nav-toggle-btn" data-toggle="#mobile-menu" aria-label="Menu">
                 <span aria-hidden="true">☰</span>
             </button>
 
@@ -38,7 +30,7 @@
                         </a>
                     </li>
                     <li>
-                        <button data-theme-toggle class="btn btn-outline btn-sm">
+                        <button type="button" data-theme-toggle class="btn btn-outline btn-sm">
                             <span aria-hidden="true">🌓</span> Tema
                         </button>
                     </li>
@@ -51,29 +43,32 @@
         <div class="section-container u-stack">
             <h1>Documentação Oficial</h1>
             <p class="lead-text">
-                Manual técnico de referência, arquitetura de camadas e automação do CAFFE Framework.
+                Manual técnico de referência, arquitetura de camadas e automação nativa da biblioteca CAFFE.
             </p>
 
             <section class="u-stack" aria-labelledby="doc-instalacao">
                 <h2 id="doc-instalacao">1. Instalação e Estrutura</h2>
-                <p>Mantenha a estrutura de diretórios abaixo (nomes em minúsculas) e use sempre os dois pontos de entrada: <code>css/index.css</code> e <code>js/core-js/index.js</code>.</p>
+                <p>Mantenha a estrutura de diretórios abaixo (nomes em minúsculas) e utilize sempre os dois pontos de entrada estáveis: <code>css/index.css</code> e <code>js/core-js/index.js</code>. Por decisão arquitetural, nenhuma camada da biblioteca utiliza CSS inline (<code>style="..."</code>) nem scripts inline.</p>
                 <div class="card">
                     <div class="card__body u-stack">
 <pre><code>caffe/
 ├── index.html
 ├── docs.html
+├── LICENSE
+├── README.md
+├── CHANGELOG.md
 ├── css/
-│   ├── index.css          (ponto de entrada do CSS)
+│   ├── index.css              (ponto de entrada do CSS)
 │   ├── core/
-│   │   ├── core.css       (base e layout: tokens, reset, grids)
-│   │   └── ui.css         (components e utilities)
+│   │   ├── core.css           (base e layout: tokens, reset, grids, stacks)
+│   │   └── ui.css             (components e utilities: header, cards, modais, abas, carrossel)
 │   └── theme/
-│       └── estilo-global.css  (theme: personalização do projeto)
+│       └── personalizacao.css (theme: especificidades e identidade do projeto)
 └── js/
     └── core-js/
-        ├── core.js        (utilitários puros)
-        ├── engine.js      (UIEngine: toda a automação)
-        └── index.js       (ponto de entrada do JS)</code></pre>
+        ├── core.js            (utilitários puros: rafThrottle, getFocusable, trapFocus)
+        ├── engine.js          (UIEngine: delegação de eventos, tema, carrossel, a11y)
+        └── index.js           (ponto de entrada do JS)</code></pre>
 <pre><code>&lt;head&gt;
   &lt;link rel="stylesheet" href="css/index.css"&gt;
 &lt;/head&gt;
@@ -87,72 +82,104 @@
 
             <section class="u-stack" aria-labelledby="doc-camadas">
                 <h2 id="doc-camadas">2. Sistema de Camadas (@layer)</h2>
-                <p>O CAFFE usa <code>@layer</code> para controlar a especificidade sem depender da ordem dos arquivos. A ordem é declarada uma única vez, em <code>core.css</code>: <code>base, layout, components, utilities, theme</code>. Quanto mais à direita, maior a prioridade.</p>
-                <ul class="demo-grid u-list-none">
+                <p>O CAFFE utiliza <code>@layer</code> para controlar a especificidade sem depender da ordem de importação dos arquivos. A hierarquia é declarada uma única vez no topo de <code>core.css</code>: <code>base, layout, components, utilities, theme</code>. Quanto mais à direita, maior a prioridade.</p>
+                <ul class="u-grid u-list-none">
                     <li class="card">
                         <div class="card__body u-stack">
                             <h3>base</h3>
-                            <p>Tokens (Custom Properties), reset, tipografia, foco visível e <code>.sr-only</code>. Arquivo: <code>core.css</code>.</p>
+                            <p>Tokens (Custom Properties), reset, tipografia fluida, foco visível (<code>:focus-visible</code>), <code>prefers-reduced-motion</code> e <code>.sr-only</code>. Arquivo: <code>core.css</code>.</p>
                         </div>
                     </li>
                     <li class="card">
                         <div class="card__body u-stack">
                             <h3>layout</h3>
-                            <p>Containers, seções e grids estruturais (<code>.section-container</code>, <code>.u-grid</code>, <code>.u-stack</code>). Arquivo: <code>core.css</code>.</p>
+                            <p>Containers, seções, grades responsivas e pilhas estruturais (<code>.section-container</code>, <code>.u-grid</code>, <code>.u-stack</code>, <code>.u-stack-responsive</code>). Arquivo: <code>core.css</code>.</p>
                         </div>
                     </li>
                     <li class="card">
                         <div class="card__body u-stack">
                             <h3>components</h3>
-                            <p>Header, cards, botões, modais, off-canvas, abas e dropdown. Arquivo: <code>ui.css</code>.</p>
+                            <p>Header, cards, botões, formulários, modais, off-canvas, abas, dropdown, mídia e carrosséis (<code>.c-carousel</code>). Arquivo: <code>ui.css</code>.</p>
                         </div>
                     </li>
                     <li class="card">
                         <div class="card__body u-stack">
                             <h3>utilities</h3>
-                            <p>Classes pontuais de espaçamento, texto e visibilidade (<code>.u-mb-1</code>, <code>.u-text-center</code>). Arquivo: <code>ui.css</code>.</p>
+                            <p>Classes pontuais de espaçamento, texto e visibilidade (<code>.u-mb-1</code>, <code>.u-text-center</code>, <code>.u-hide-mobile</code>). Arquivo: <code>ui.css</code>.</p>
                         </div>
                     </li>
                     <li class="card">
                         <div class="card__body u-stack">
                             <h3>theme</h3>
-                            <p>A sua personalização: vence todas as outras camadas, sem <code>!important</code>. Arquivo: <code>theme/estilo-global.css</code>.</p>
+                            <p>Personalização do projeto: sobrescreve tokens e regras anteriores sem precisar de <code>!important</code> ou CSS inline. Arquivo: <code>theme/personalizacao.css</code>.</p>
                         </div>
                     </li>
                 </ul>
             </section>
 
             <section class="u-stack" aria-labelledby="doc-engine">
-                <h2 id="doc-engine">3. Automação JavaScript (Engine)</h2>
-                <p>O motor opera inteiramente por delegação de eventos, sem binding manual por elemento. Ele se auto-inicializa ao ser carregado como módulo. Você controla o comportamento com atributos <code>data-*</code>:</p>
+                <h2 id="doc-engine">3. Automação JavaScript (UIEngine)</h2>
+                <p>O motor opera inteiramente por delegação de eventos no <code>document</code>, sem binding manual por elemento. Ele se auto-inicializa de forma idempotente ao ser carregado como módulo ES6. Os comportamentos são controlados por atributos <code>data-*</code>:</p>
                 <div class="card">
                     <div class="card__body u-stack">
                         <ul class="u-stack u-list-none">
-                            <li><code>data-toggle="#id"</code>: abre/fecha o elemento alvo (modal, off-canvas, dropdown, menu). O engine cuida de <code>aria-expanded</code>, <code>aria-controls</code>, foco e Esc.</li>
-                            <li><code>data-tab-target="#id"</code>: transforma o botão em aba do painel indicado, com <code>role</code>, <code>aria-selected</code> e navegação por setas.</li>
-                            <li><code>data-theme-toggle</code>: alterna entre tema claro e escuro e salva a escolha.</li>
-                            <li><code>data-position="right"</code>: no <code>.offcanvas</code>, abre o painel pela direita.</li>
-                            <li><code>data-no-submit</code>: no <code>&lt;form&gt;</code>, impede o envio (útil em demonstrações).</li>
+                            <li><code>data-toggle="#id"</code>: abre/fecha o elemento alvo (modal, off-canvas, dropdown, menu mobile). O engine valida o seletor e gerencia <code>aria-expanded</code>, <code>aria-controls</code>, focus trap e fechamento por <code>Esc</code>.</li>
+                            <li><code>data-tab-target="#id"</code>: transforma o botão em aba do painel indicado, com <code>role</code>, <code>aria-selected</code>, <code>aria-controls</code>, <code>aria-labelledby</code> e navegação por setas (<code>ArrowLeft</code>, <code>ArrowRight</code>, <code>Home</code>, <code>End</code>).</li>
+                            <li><code>data-carousel-prev="#id"</code> e <code>data-carousel-next="#id"</code>: recuam ou avançam uma viewport no carrossel alvo (<code>.c-carousel</code>).</li>
+                            <li><code>data-carousel-to="0"</code>: aplicado em botões de paginação (<code>.c-carousel__dot</code>) ou miniaturas (<code>.c-carousel__thumb</code>) para navegar diretamente ao slide de índice correspondente.</li>
+                            <li><code>data-theme-toggle</code>: alterna entre tema claro e escuro no <code>&lt;html&gt;</code> e persiste em <code>localStorage</code>.</li>
+                            <li><code>data-position="right"</code>: no <code>.offcanvas</code>, abre o painel lateral pela direita (padrão: esquerda).</li>
+                            <li><code>data-no-submit</code>: no <code>&lt;form&gt;</code>, intercepta o envio padrão sem depender de <code>onsubmit</code> inline.</li>
                         </ul>
                     </div>
                 </div>
-                <p>Regra de ouro: <strong>classe define aparência, <code>data-*</code> define comportamento e <code>aria-*</code> expressa estado</strong>. Para marcar a página atual no menu, use <code>aria-current="page"</code>.</p>
+                <p>Regra de ouro: <strong>classe define aparência, <code>data-*</code> define comportamento e <code>aria-*</code> expressa estado</strong>. Para marcar a página atual no menu, utilize <code>aria-current="page"</code>.</p>
+            </section>
+
+            <section class="u-stack" aria-labelledby="doc-carrossel">
+                <h2 id="doc-carrossel">4. Carrosséis Nativos (.c-carousel)</h2>
+                <p>Os carrosséis utilizam <code>scroll-snap-type: x mandatory</code> nativo no CSS e sincronização automática no <code>UIEngine</code> para botões, teclado, toque e <code>prefers-reduced-motion</code>:</p>
+                <ul class="u-grid u-list-none">
+                    <li class="card">
+                        <div class="card__body u-stack">
+                            <h3>Carrossel Simples</h3>
+                            <p>Exibe um slide por vez (<code>.c-carousel</code>) com botões anterior/próximo e indicadores circulares (<code>.c-carousel__dots</code>). Dimensão recomendada para banners: <code>1200 × 675 px</code> (16:9) em WebP.</p>
+                        </div>
+                    </li>
+                    <li class="card">
+                        <div class="card__body u-stack">
+                            <h3>Galeria com Mini-Thumbs</h3>
+                            <p>Combina a imagem principal acima com uma faixa rolável de miniaturas abaixo (<code>.c-carousel__thumbs</code>). Dimensões recomendadas: <code>1200 × 750 px</code> na principal e <code>240 × 150 px</code> nas miniaturas (16:10).</p>
+                        </div>
+                    </li>
+                    <li class="card">
+                        <div class="card__body u-stack">
+                            <h3>Multi-itens e Peek</h3>
+                            <p>As classes modificadoras <code>.c-carousel--multi</code> e <code>.c-carousel--peek</code> exibem múltiplos cards responsivos (1 no mobile com prévia do próximo item, 2 em 640px e 3 em 1024px).</p>
+                        </div>
+                    </li>
+                </ul>
             </section>
 
             <section class="u-stack" aria-labelledby="doc-tema">
-                <h2 id="doc-tema">4. Tema claro e escuro</h2>
-                <p>Sem <code>data-theme</code> no <code>&lt;html&gt;</code>, o CSS assume o tema claro. Para evitar o "flash" do tema errado, cada página lê a escolha salva num script curto no <code>&lt;head&gt;</code>, antes do CSS; o engine repete a leitura como reforço.</p>
+                <h2 id="doc-tema">5. Tema Claro e Escuro</h2>
+                <p>Sem <code>data-theme</code> no <code>&lt;html&gt;</code>, o <code>core.css</code> assume automaticamente o tema claro. Ao carregar, <code>UIEngine.initTheme()</code> aplica a precedência: escolha salva em <code>localStorage ('caffe-theme')</code> &gt; atributo <code>data-theme</code> no HTML &gt; <code>light</code>.</p>
                 <div class="card">
-                    <div class="card__body">
-<pre><code>&lt;script&gt;
-  try {
-    var t = localStorage.getItem('caffe-theme');
-    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-  } catch (e) {}
-&lt;/script&gt;</code></pre>
+                    <div class="card__body u-stack">
+<pre><code>/* Exemplo em css/theme/personalizacao.css */
+@layer theme {
+  :root,
+  :root[data-theme="light"] {
+    --color-primary: #2563eb;
+  }
+
+  :root[data-theme="dark"] {
+    --color-primary: #3b82f6;
+  }
+}</code></pre>
                     </div>
                 </div>
-                <p>Com uma política CSP restritiva (<code>script-src</code> sem <code>'unsafe-inline'</code>), esse script precisa de <em>nonce</em> ou <em>hash</em>; o engine continua aplicando o tema, apenas sem a proteção contra o flash.</p>
+                <p>Sob políticas CSP restritivas (<code>script-src 'self'</code>), nenhum script inline é necessário para o funcionamento do tema; caso opte por antecipar o atributo antes do primeiro paint, utilize um arquivo externo síncrono ou autorize o bloco via <em>nonce</em>/<em>hash</em>.</p>
             </section>
         </div>
     </main>
@@ -165,7 +192,7 @@
                     <li><a href="docs.html" class="nav-link" aria-current="page">Documentação</a></li>
                 </ul>
             </nav>
-            <p>&copy; 2026 CAFFE Framework 1.1.1. Open Source.</p>
+            <p>&copy; 2026 CAFFE 1.2.0. Open Source.</p>
         </div>
     </footer>
 
