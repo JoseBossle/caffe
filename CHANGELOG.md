@@ -1,56 +1,64 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
+Formato baseado no [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
-## [1.1.1] — Correções de consistência, acessibilidade e documentação
+## [1.2.0] — Em preparação
 
-Versão de correção: nenhuma classe foi renomeada e nenhum `data-*` mudou de significado. O carrossel ficou **fora** desta versão, de propósito.
+Correções de bugs e melhorias de robustez.
 
 ### Corrigido
 
-- **Tema salvo não era aplicado ao recarregar.** O `data-theme="light"` fixo no `<html>` impedia a leitura do `localStorage`. Agora: script inline no `<head>` (sem flash), `initTheme()` com precedência *escolha salva > `data-theme` do HTML > light*, valores validados, e tokens de tema claro também em `:root` (a página nunca fica sem cores).
-- **Header transparente deixava links invisíveis e focáveis** (WCAG 2.4.7). Com `:focus-within`, o header volta a ser visível quando o foco entra nele.
-- **Âncoras ficavam escondidas sob o header sticky.** Novo token `--header-h` e `scroll-padding-top` no `html`.
-- **Menu mobile não fechava ao clicar em link interno.** Agora fecha (e o foco não volta ao gatilho quando o clique é um link de âncora).
-- **Página atual do `docs.html` não era destacada** (usava `.is-active`, mas o CSS lê `aria-current`). Corrigido para `aria-current="page"`.
-- **ARIA inválido:** `aria-expanded` era escrito em `<a>` e `<div>`; agora só em botões.
-- **Abas sem ligação aba/painel:** o engine passa a criar `aria-controls` e `aria-labelledby` (gera o id da aba quando falta).
-- **Diálogos sem nome acessível:** `[role="dialog"]` sem `aria-label`/`aria-labelledby` passa a usar o primeiro título interno.
-- **`nav-dropdown-trigger` não tinha CSS:** o botão aparecia com aparência nativa. Criado `button.nav-link` / `.nav-dropdown-trigger`.
-- **Colisão de `.brand-logo`** (imagem em `ui.css` × texto no tema): a marca em texto agora usa `.header-brand` + `.brand-title`; `.brand-logo` fica só para `<img>`. Efeito colateral positivo: a marca passa a obedecer ao estado `is-transparent`.
-- **`.section-alt` duplicada** (core e tema): mantida só no `core.css`.
-- **Classes genéricas presas no arquivo de demonstração** (`lead-text`, `action-group`, `btn-sm`): movidas para `ui.css`.
-- **Camada `theme` nunca usada:** `estilo-global.css` declarava `@layer components`; agora usa `@layer theme`, a última da ordem, como a arquitetura previa.
-- **`docs.html`:** removido o resíduo `[cite: 1, 2]`; corrigido o link do GitHub (`JoseBosslen`); emoji do botão de tema estava com codificação quebrada; removido `style=""` inline sem efeito; arquivo terminava truncado em `</htm`.
-- **Três caminhos diferentes para o script** (`js/basic`, `js/core-js`, `javascript/basic`): unificado em `js/core-js/index.js`.
-- **README:** UTF-8 corrompido, blocos de código sem cerca, tabelas quebradas, estrutura de pastas e tabela de camadas desatualizadas.
+- Validação do formato dos seletores em `UIEngine._resolve()` (`#id` ou `.classe`) antes da consulta ao DOM.
+- Inclusão de borda transparente explícita em `.btn` para preservar a apresentação visual em modos de alto contraste (*Forced Colors*).
+- Revisão das declarações `!important` em `@layer utilities` para evitar conflitos com as camadas de tema.
+
+## [1.1.1] — Correções de consistência, acessibilidade e documentação
+
+Versão de manutenção incremental. Nenhuma classe foi renomeada e nenhum atributo `data-*` teve seu significado alterado. Novas funcionalidades, como o carrossel, foram reservadas para versões posteriores.
+
+### Corrigido
+
+- Tema salvo não era aplicado após recarregar a página. O atributo `data-theme="light"` fixo no `<html>` impedia a leitura do `localStorage`. O método `initTheme()` passou a respeitar a precedência: escolha salva, atributo `data-theme` do HTML e, por último, tema `light`. Os valores permitidos também passaram a ser validados.
+- Header transparente mantinha links invisíveis mesmo durante a navegação por teclado. A implementação de `:focus-within` garante a visibilidade dos elementos focáveis, atendendo ao critério WCAG 2.4.7.
+- Âncoras ficavam ocultas sob o header sticky. Foram adicionados o token `--header-h` e a propriedade `scroll-padding-top` ao elemento `html`.
+- Menu mobile não fechava ao selecionar links internos. O fechamento passou a ocorrer automaticamente, sem devolver o foco ao gatilho quando a navegação envolve uma âncora.
+- Página atual em `docs.html` não recebia o destaque visual esperado. O uso de `.is-active` foi substituído por `aria-current="page"`.
+- Uso inadequado de `aria-expanded` em elementos `<a>` e `<div>`. O atributo passou a ser aplicado somente a botões e elementos com `role="button"`.
+- Abas não possuíam associação adequada com seus respectivos painéis. O engine passou a gerar `aria-controls` e `aria-labelledby`, incluindo a criação automática de `id` quando necessário.
+- Diálogos sem nome acessível. Elementos `[role="dialog"]` sem `aria-label` ou `aria-labelledby` passaram a referenciar o primeiro título interno.
+- Ausência de estilo específico para `nav-dropdown-trigger`. Foi criada uma regra dedicada para `button.nav-link` e `.nav-dropdown-trigger`.
+- Conflito entre `.brand-logo` utilizado para imagens em `ui.css` e textos no tema. A identificação textual da marca foi padronizada com `.header-brand` e `.brand-title`, mantendo `.brand-logo` para imagens e preservando o estado `is-transparent`.
+- Regra `.section-alt` duplicada. A declaração foi centralizada em `core.css`.
+- Classes genéricas vinculadas indevidamente ao tema. `.lead-text`, `.action-group` e `.btn-sm` foram transferidas para `ui.css`.
+- Camada `theme` não estava sendo utilizada corretamente. A folha de estilos foi ajustada para `@layer theme`, posicionada como última camada da cascata.
+- Documentação e exemplos em `docs.html` e `README.md` foram revisados, com remoção de resíduos textuais, correção de links, codificação UTF-8, formatação dos blocos de código e atualização da estrutura de diretórios e camadas.
+- Caminho do módulo JavaScript foi padronizado para o ponto de entrada de módulos ES6 do projeto.
 
 ### Alterado
 
-- **Versão única `1.1.1`** (engine exporta `VERSION`; páginas, README e comentários seguem o mesmo número).
-- **Rolagem de âncoras agora é nativa.** Removido `handleSmoothScroll` do engine: o `scroll-behavior` do CSS anima, o navegador move o foco e o histórico, e o `hashchange` atualiza o `aria-current`. Menos código e foco correto.
-- **`index.js` apenas reexporta o engine**, que já se auto-inicializa (antes havia inicialização duplicada).
-- **Títulos `h1`–`h6`:** o `padding: 10px` e o `small-caps` viraram os tokens `--heading-padding` e `--heading-variant`, com os **mesmos valores de antes** (visual idêntico). Para títulos neutros: `0` e `normal` na layer `theme`.
-- **HTML de demonstração:** skip link; `aria-label` distinto em cada `<nav>`; rodapé como `<nav><ul>`; cards como lista; emojis e setas com `aria-hidden`; botões "Saiba mais" com texto para leitor de tela; "Saiba mais" que navega virou link; `target="_blank"` com `rel="noopener noreferrer"`; formulário com `name`, `autocomplete` e `required`; botão "Fechar" no modal; links apontam para o repositório (`JoseBossle/caffe`).
+- Versão `1.1.1` unificada entre o motor (`VERSION`), páginas de demonstração e documentação.
+- Rolagem de âncoras passou a utilizar os recursos nativos `scroll-behavior` e `scroll-padding-top` do CSS, substituindo `handleSmoothScroll`. A atualização de `aria-current` passou a utilizar o evento `hashchange`.
+- Inicialização do `UIEngine` tornou-se idempotente, evitando execuções duplicadas durante o carregamento do módulo.
+- Propriedades `padding` e `font-variant` dos títulos `h1` a `h6` passaram a ser configuráveis pelos tokens `--heading-padding` e `--heading-variant`, preservando o padrão visual existente.
+- Marcação HTML das demonstrações foi aprimorada com skip link, `aria-label` em elementos `<nav>`, listas semânticas, `aria-hidden` em ícones decorativos, `rel="noopener noreferrer"` em links externos e atributos `name`, `autocomplete` e `required` nos formulários.
 
 ### Adicionado
 
-- `.skip-link` (ui.css), `:where(pre)`/`:where(code)` (ui.css), `--header-h`, `--heading-padding`, `--heading-variant`.
-- `data-no-submit` em `<form>`, no lugar do `onsubmit` inline (compatível com CSP).
-- `aria-controls` e `aria-expanded` iniciais automáticos em todo `button[data-toggle]`.
-- Documentação dos atributos `data-*`, do tema e da regra *classe = aparência, `data-*` = comportamento, `aria-*` = estado*.
+- Classe `.skip-link` e regras `:where(pre)` e `:where(code)` em `ui.css`.
+- Tokens `--header-h`, `--heading-padding` e `--heading-variant` em `core.css`.
+- Atributo `data-no-submit` em `<form>`, substituindo o uso de `onsubmit` inline e permitindo compatibilidade com políticas CSP.
+- Preenchimento automático inicial dos atributos `aria-controls` e `aria-expanded` em elementos `button[data-toggle]`.
 
-### Não alterado (de propósito)
+### Não alterado
 
-- `core.js` e `LICENSE`.
-- **Carrossel:** `handleCarousel` e a menção no README permanecem como estavam. Nome das classes (`c-carousel__*` × `carousel__*`), CSS, ARIA e autoplay serão decididos na etapa própria (previsto para 1.2.0).
+- Utilitários existentes em `core.js`: `rafThrottle`, `getFocusable` e `trapFocus`.
+- Arquivo `LICENSE`.
+- Implementação `handleCarousel` no motor. O recurso permanece sem o CSS definitivo das classes `.c-carousel__*`, previsto para a versão `1.3.0`.
 
 ### Pendências conhecidas
 
-- Carrossel (1.2.0).
-- Decidir o nome da pasta `js/core-js/` antes do npm: `core-js` é também o nome de uma biblioteca muito conhecida no npm.
-- Padrão de tema escuro via `prefers-color-scheme` quando não há escolha salva.
-- Bundle único (`dist/`) para evitar a cascata de `@import` em produção.
-- `package.json` (`exports`, `files`, `sideEffects`, tipos) e primeira publicação.
-- Testes automatizados (validação HTML, acessibilidade, comportamento do engine).
-- Comentários-TODO antigos removidos do código: "melhorar títulos e parágrafos" no `.u-stack` continua como ideia pendente.
+- Implementação completa do CSS e dos recursos de acessibilidade do carrossel, prevista para a versão `1.3.0`.
+- Revisão do nome do diretório `js/core-js/` antes de eventual publicação em registro de pacotes, para evitar colisões de nomenclatura.
+- Implementação do suporte à preferência automática de tema por `prefers-color-scheme` quando não houver escolha salva.
+- Avaliação da geração de um bundle único em `dist/` e da estrutura de `package.json` para distribuição.
+- Ampliação da cobertura de testes automatizados, contemplando marcação HTML, acessibilidade por teclado e comportamento do `UIEngine`.
