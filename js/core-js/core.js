@@ -1,5 +1,5 @@
 /**
- * CAFFE CORE - Utilitários genéricos, sem dependência de nenhum componente.
+ * CAFFE CORE v1.2.0 — Utilitários genéricos, sem dependência de nenhum componente.
  * Import isolado propositalmente: qualquer parte do engine.js (ou futuros
  * módulos) pode reaproveitar essas funções sem precisar do motor inteiro.
  */
