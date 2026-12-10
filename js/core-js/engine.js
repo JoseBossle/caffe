@@ -328,28 +328,128 @@ export const UIEngine = {
     });
   },
 
-  // 5. Carrossel (mantido sem alterações nesta versão — será tratado em etapa
-  //    própria na v1.3; o CSS de .c-carousel__* ainda está pendente)
+  // 5. Carrossel (.c-carousel): anterior/próximo, salto por índice (dots e
+  //    mini-thumbs), sincronização via scroll + teclado. Zero estilo inline.
+  _prefersReducedMotion() {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  },
+
+  _syncCarouselIndicators(carousel, activeIndex) {
+    const indicators = carousel.querySelectorAll('[data-carousel-to]');
+    indicators.forEach((el) => {
+      const idx = Number(el.dataset.carouselTo);
+      const isCurrent = idx === activeIndex;
+      el.classList.toggle('is-active', isCurrent);
+      if (isCurrent) {
+        el.setAttribute('aria-current', 'true');
+        if (el.closest('.c-carousel__thumbs')) {
+          el.scrollIntoView({
+            block: 'nearest',
+            inline: 'center',
+            behavior: this._prefersReducedMotion() ? 'auto' : 'smooth',
+          });
+        }
+      } else {
+        el.removeAttribute('aria-current');
+      }
+    });
+  },
+
+  _goToCarouselSlide(carousel, index) {
+    const viewport = carousel.querySelector('.c-carousel__viewport');
+    if (!viewport) return;
+
+    const slides = Array.from(viewport.querySelectorAll('.c-carousel__slide'));
+    if (!slides.length) return;
+
+    const clamped = Math.max(0, Math.min(index, slides.length - 1));
+    const targetSlide = slides[clamped];
+
+    viewport.scrollTo({
+      left: targetSlide.offsetLeft - viewport.offsetLeft,
+      behavior: this._prefersReducedMotion() ? 'auto' : 'smooth',
+    });
+    this._syncCarouselIndicators(carousel, clamped);
+  },
+
   handleCarousel() {
     document.addEventListener('click', (e) => {
       const prevBtn = e.target.closest('[data-carousel-prev]');
       const nextBtn = e.target.closest('[data-carousel-next]');
+      const toBtn = e.target.closest('[data-carousel-to]');
 
-      const btn = prevBtn || nextBtn;
-      if (!btn) return;
+      if (prevBtn || nextBtn) {
+        const btn = prevBtn || nextBtn;
+        const targetSelector = btn.dataset.carouselPrev || btn.dataset.carouselNext;
+        const carousel = this._resolve(targetSelector, 'data-carousel-prev/next', btn);
+        if (!carousel) return;
 
-      const targetSelector = btn.dataset.carouselPrev || btn.dataset.carouselNext;
-      const carousel = this._resolve(targetSelector, 'data-carousel-prev/next', btn);
+        const viewport = carousel.querySelector('.c-carousel__viewport');
+        if (!viewport) return;
+
+        const scrollAmount = viewport.clientWidth;
+        viewport.scrollBy({
+          left: prevBtn ? -scrollAmount : scrollAmount,
+          behavior: this._prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+        return;
+      }
+
+      if (toBtn) {
+        const carousel = toBtn.closest('.c-carousel');
+        if (!carousel) return;
+
+        const index = Number(toBtn.dataset.carouselTo);
+        if (Number.isInteger(index) && index >= 0) {
+          this._goToCarouselSlide(carousel, index);
+        }
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const carousel = e.target.closest?.('.c-carousel');
       if (!carousel) return;
+      if (e.target.closest('input, textarea, select, [role="tab"]')) return;
 
       const viewport = carousel.querySelector('.c-carousel__viewport');
       if (!viewport) return;
 
+      e.preventDefault();
       const scrollAmount = viewport.clientWidth;
       viewport.scrollBy({
-        left: prevBtn ? -scrollAmount : scrollAmount,
-        behavior: 'smooth',
+        left: e.key === 'ArrowLeft' ? -scrollAmount : scrollAmount,
+        behavior: this._prefersReducedMotion() ? 'auto' : 'smooth',
       });
+    });
+
+    // Sincroniza mini-thumbs e dots quando o usuário rola por toque/mouse
+    document.querySelectorAll('.c-carousel').forEach((carousel) => {
+      const viewport = carousel.querySelector('.c-carousel__viewport');
+      if (!viewport) return;
+
+      const onScroll = rafThrottle(() => {
+        const slides = Array.from(viewport.querySelectorAll('.c-carousel__slide'));
+        if (!slides.length) return;
+
+        const currentLeft = viewport.scrollLeft;
+        let closestIndex = 0;
+        let minDistance = Infinity;
+
+        slides.forEach((slide, i) => {
+          const slideLeft = slide.offsetLeft - viewport.offsetLeft;
+          const dist = Math.abs(slideLeft - currentLeft);
+          if (dist < minDistance) {
+            minDistance = dist;
+            closestIndex = i;
+          }
+        });
+
+        this._syncCarouselIndicators(carousel, closestIndex);
+      });
+
+      this._syncCarouselIndicators(carousel, 0);
+      viewport.addEventListener('scroll', onScroll, { passive: true });
     });
   },
 
