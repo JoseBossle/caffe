@@ -95,7 +95,153 @@
                 </ul>
             </div>
         </section>
+       <!-- MODELO 1: CARROSSEL SIMPLES (com indicadores dots) -->
+        <section id="inicio" class="section-main">
+            <div class="section-container u-stack">
+                <h1>Carrossel Simples</h1>
+                <p class="lead-text">Um slide por vez com scroll-snap nativo, botões anterior/próximo e indicadores sincronizados sem CSS inline.</p>
 
+                <div id="carousel-simples" class="c-carousel" role="region" aria-roledescription="carrossel" aria-label="Destaques em carrossel simples">
+                    <div class="c-carousel__stage">
+                        <div class="c-carousel__viewport">
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h2>Slide 1 — Camadas CSS</h2>
+                                    <p>Controle de especificidade via @layer sem disputas de cascata.</p>
+                                </div>
+                            </article>
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h2>Slide 2 — Design Tokens</h2>
+                                    <p>Temas claro e escuro, espaçamentos e tipografia centralizados.</p>
+                                </div>
+                            </article>
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h2>Slide 3 — Delegação de Eventos</h2>
+                                    <p>Um único fluxo de eventos no document sem binding manual.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="c-carousel__controls">
+                        <button type="button" class="c-carousel__btn" data-carousel-prev="#carousel-simples" aria-label="Slide anterior">
+                            <span aria-hidden="true">←</span>
+                        </button>
+
+                        <div class="c-carousel__dots" aria-label="Selecionar slide">
+                            <button type="button" class="c-carousel__dot is-active" data-carousel-to="0" aria-label="Ir para o slide 1" aria-current="true"></button>
+                            <button type="button" class="c-carousel__dot" data-carousel-to="1" aria-label="Ir para o slide 2"></button>
+                            <button type="button" class="c-carousel__dot" data-carousel-to="2" aria-label="Ir para o slide 3"></button>
+                        </div>
+
+                        <button type="button" class="c-carousel__btn" data-carousel-next="#carousel-simples" aria-label="Próximo slide">
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODELO 2: CARROSSEL COM MINI-THUMBS ABAIXO DA IMAGEM PRINCIPAL -->
+        <section id="thumbs" class="section-main section-alt">
+            <div class="section-container u-stack">
+                <h2>Carrossel com Mini-Thumbs</h2>
+                <p class="lead-text">Imagem principal acima e faixa de miniaturas sincronizada logo abaixo ao clicar ou arrastar.</p>
+
+                <div id="carousel-thumbs" class="c-carousel" role="region" aria-roledescription="carrossel" aria-label="Galeria com miniaturas">
+                    <div class="c-carousel__stage">
+                        <div class="c-carousel__viewport">
+                            <figure class="c-carousel__slide">
+                                <img src="assets/slide-1.jpg" alt="Vista principal 1" class="img-cover" fetchpriority="high" decoding="async">
+                            </figure>
+                            <figure class="c-carousel__slide">
+                                <img src="assets/slide-2.jpg" alt="Vista principal 2" class="img-cover" loading="lazy" decoding="async">
+                            </figure>
+                            <figure class="c-carousel__slide">
+                                <img src="assets/slide-3.jpg" alt="Vista principal 3" class="img-cover" loading="lazy" decoding="async">
+                            </figure>
+                            <figure class="c-carousel__slide">
+                                <img src="assets/slide-4.jpg" alt="Vista principal 4" class="img-cover" loading="lazy" decoding="async">
+                            </figure>
+                        </div>
+                    </div>
+
+                    <div class="c-carousel__controls">
+                        <button type="button" class="c-carousel__btn" data-carousel-prev="#carousel-thumbs" aria-label="Imagem anterior">
+                            <span aria-hidden="true">←</span>
+                        </button>
+                        <button type="button" class="c-carousel__btn" data-carousel-next="#carousel-thumbs" aria-label="Próxima imagem">
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+
+                    <div class="c-carousel__thumbs" aria-label="Miniaturas da galeria">
+                        <button type="button" class="c-carousel__thumb is-active" data-carousel-to="0" aria-label="Ver imagem 1" aria-current="true">
+                            <img src="assets/slide-1.jpg" alt="" loading="lazy" decoding="async">
+                        </button>
+                        <button type="button" class="c-carousel__thumb" data-carousel-to="1" aria-label="Ver imagem 2">
+                            <img src="assets/slide-2.jpg" alt="" loading="lazy" decoding="async">
+                        </button>
+                        <button type="button" class="c-carousel__thumb" data-carousel-to="2" aria-label="Ver imagem 3">
+                            <img src="assets/slide-3.jpg" alt="" loading="lazy" decoding="async">
+                        </button>
+                        <button type="button" class="c-carousel__thumb" data-carousel-to="3" aria-label="Ver imagem 4">
+                            <img src="assets/slide-4.jpg" alt="" loading="lazy" decoding="async">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODELO 3: CARROSSEL MULTI-ITENS / PEEK -->
+        <section id="multi" class="section-main">
+            <div class="section-container u-stack">
+                <h2>Carrossel Multi-itens</h2>
+                <p class="lead-text">Múltiplos cards visíveis conforme a largura da tela, com efeito peek no mobile.</p>
+
+                <div id="carousel-multi" class="c-carousel c-carousel--multi c-carousel--peek" role="region" aria-roledescription="carrossel" aria-label="Vitrine de cards">
+                    <div class="c-carousel__stage">
+                        <div class="c-carousel__viewport">
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h3>Item 1</h3>
+                                    <p>Conteúdo estrutural enxuto sem dependências externas.</p>
+                                </div>
+                            </article>
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h3>Item 2</h3>
+                                    <p>Responsivo por breakpoint documentado em core.css.</p>
+                                </div>
+                            </article>
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h3>Item 3</h3>
+                                    <p>Compatível com navegação por teclado e toque.</p>
+                                </div>
+                            </article>
+                            <article class="c-carousel__slide card">
+                                <div class="card__body u-stack">
+                                    <h3>Item 4</h3>
+                                    <p>Customização reservada à camada theme.</p>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <div class="c-carousel__controls">
+                        <button type="button" class="c-carousel__btn" data-carousel-prev="#carousel-multi" aria-label="Cards anteriores">
+                            <span aria-hidden="true">←</span>
+                        </button>
+                        <button type="button" class="c-carousel__btn" data-carousel-next="#carousel-multi" aria-label="Próximos cards">
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
         <section id="formularios" class="section-main section-alt">
             <div class="section-container u-stack">
                 <h2>Modelos de Formulários</h2>
