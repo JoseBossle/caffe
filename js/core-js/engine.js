@@ -9,7 +9,7 @@
 import { rafThrottle, getFocusable, trapFocus } from './core.js';
 
 // Versão única da biblioteca (engine, CSS e páginas seguem este número)
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 
 const THEME_KEY = 'caffe-theme';
 const THEMES = ['light', 'dark'];
@@ -19,10 +19,18 @@ const THEMES = ['light', 'dark'];
    deixaria os handlers seguintes sem registrar. */
 const storage = {
   get(key) {
-    try { return localStorage.getItem(key); } catch { return null; }
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   },
   set(key, value) {
-    try { localStorage.setItem(key, value); } catch { /* ignora */ }
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* ignora */
+    }
   },
 };
 
@@ -47,17 +55,36 @@ export const UIEngine = {
     this.enhanceA11y();
   },
 
-  // Resolve o alvo de um atributo data-* e AVISA quando não acha (antes, um
-  // data-toggle sem "#" falhava em silêncio e o console ficava limpo).
+  // Resolve o alvo de um atributo data-* com validação de formato (#id ou .classe)
+  // e avisa no console quando o seletor é inválido ou não encontra elemento.
   _resolve(selector, attr, source) {
+    if (typeof selector !== 'string') {
+      console.warn(
+        `[CAFFE] ${attr} inválido (esperada string, recebido ${typeof selector}).`,
+        source
+      );
+      return null;
+    }
+
+    const cleanSelector = selector.trim();
+    if (!/^[#.][A-Za-z0-9_-]+$/.test(cleanSelector)) {
+      console.warn(
+        `[CAFFE] ${attr}="${selector}" inválido — use um seletor simples iniciado por "#" (id) ou "." (classe).`,
+        source
+      );
+      return null;
+    }
+
     let el = null;
     try {
-      el = document.querySelector(selector);
-    } catch { /* seletor inválido */ }
+      el = document.querySelector(cleanSelector);
+    } catch {
+      /* seletor CSS inválido */
+    }
 
     if (!el) {
       console.warn(
-        `[CAFFE] ${attr}="${selector}" não encontrou nenhum elemento — faltou "#" (id) ou "." (classe)?`,
+        `[CAFFE] ${attr}="${cleanSelector}" não encontrou nenhum elemento no DOM.`,
         source
       );
     }
@@ -116,7 +143,11 @@ export const UIEngine = {
 
   _triggersOf(el) {
     return Array.from(document.querySelectorAll('[data-toggle]')).filter((t) => {
-      try { return document.querySelector(t.dataset.toggle) === el; } catch { return false; }
+      try {
+        return document.querySelector(t.dataset.toggle) === el;
+      } catch {
+        return false;
+      }
     });
   },
 
@@ -161,10 +192,10 @@ export const UIEngine = {
   handleModals() {
     document.addEventListener('click', (e) => {
       // Clique direto no fundo do overlay (o próprio .modal / .offcanvas)
-      const isModalBackdrop = e.target.classList.contains('modal')
-        && e.target.classList.contains('is-active');
-      const isOffcanvasBackdrop = e.target.classList.contains('offcanvas')
-        && e.target.classList.contains('is-active');
+      const isModalBackdrop =
+        e.target.classList.contains('modal') && e.target.classList.contains('is-active');
+      const isOffcanvasBackdrop =
+        e.target.classList.contains('offcanvas') && e.target.classList.contains('is-active');
       if (isModalBackdrop || isOffcanvasBackdrop) {
         this._closeOverlay();
       }
@@ -256,7 +287,11 @@ export const UIEngine = {
         // da aba quando o HTML não traz um. O painel precisa ter id, pois é ele
         // que o data-tab-target referencia.
         let panel = null;
-        try { panel = document.querySelector(btn.dataset.tabTarget); } catch { /* aviso sai no clique */ }
+        try {
+          panel = document.querySelector(btn.dataset.tabTarget);
+        } catch {
+          /* aviso sai no clique */
+        }
         if (!panel || !panel.id) return;
 
         btn.setAttribute('aria-controls', panel.id);
@@ -271,7 +306,6 @@ export const UIEngine = {
 
   // 4. Tema Dark/Light
   //    Precedência: escolha salva do usuário > data-theme do HTML > 'light'.
-  //    (Antes, um data-theme fixo no <html> impedia a leitura do valor salvo.)
   initTheme() {
     const root = document.documentElement;
     const saved = storage.get(THEME_KEY);
@@ -295,7 +329,7 @@ export const UIEngine = {
   },
 
   // 5. Carrossel (mantido sem alterações nesta versão — será tratado em etapa
-  //    própria; o CSS de .c-carousel__* ainda está pendente)
+  //    própria na v1.3; o CSS de .c-carousel__* ainda está pendente)
   handleCarousel() {
     document.addEventListener('click', (e) => {
       const prevBtn = e.target.closest('[data-carousel-prev]');
@@ -343,9 +377,6 @@ export const UIEngine = {
   },
 
   // 8. Link de navegação ativo (aria-current="page")
-  //    A rolagem para âncoras é nativa: o scroll-behavior e o scroll-padding-top
-  //    do core.css cuidam da animação e do header sticky; o navegador move o
-  //    foco e o histórico; o hashchange abaixo atualiza o aria-current.
   handleActiveNavLink() {
     if (!document.querySelectorAll('.nav-link[href^="#"]').length) return;
 
@@ -370,10 +401,13 @@ export const UIEngine = {
   // 9. Acessibilidade automática: o autor só escreve data-toggle e o engine
   //    completa o que o HTML não traz.
   enhanceA11y() {
-    // aria-controls e estado inicial de aria-expanded em todo botão-gatilho
     document.querySelectorAll('button[data-toggle]').forEach((trigger) => {
       let target = null;
-      try { target = document.querySelector(trigger.dataset.toggle); } catch { /* aviso sai no clique */ }
+      try {
+        target = document.querySelector(trigger.dataset.toggle);
+      } catch {
+        /* aviso sai no clique */
+      }
       if (!target) return;
 
       if (target.id && !trigger.hasAttribute('aria-controls')) {
