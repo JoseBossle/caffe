@@ -542,6 +542,165 @@
   }
 
   /* ==========================================================================
+     6.5 CARROSSEL NATIVO (.c-carousel — Simples, Mini-Thumbs e Multi/Peek)
+     --------------------------------------------------------------------------
+     Usa scroll-snap nativo + delegação no engine.js. Sem CSS inline em
+     nenhuma camada: variações são controladas por classes e atributos data-*.
+     ========================================================================== */
+  .c-carousel {
+    --carousel-cols: 1;
+    --carousel-gap: var(--sp-md);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-sm);
+  }
+
+  .c-carousel__stage {
+    position: relative;
+  }
+
+  .c-carousel__viewport {
+    display: flex;
+    gap: var(--carousel-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    border-radius: var(--radius);
+  }
+
+  .c-carousel__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .c-carousel__slide {
+    flex: 0 0 calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols));
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    min-width: 0;
+  }
+
+  /* Modificador Multi-itens: 1 no mobile, 2 em 640px, 3 em 1024px */
+  .c-carousel--multi {
+    --carousel-cols: 1;
+  }
+  @media (min-width: 640px) {
+    .c-carousel--multi {
+      --carousel-cols: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .c-carousel--multi {
+      --carousel-cols: 3;
+    }
+  }
+
+  /* Modificador Peek: deixa parte do próximo slide visível no mobile */
+  .c-carousel--peek .c-carousel__slide {
+    flex: 0 0 85%;
+  }
+  @media (min-width: 768px) {
+    .c-carousel--peek .c-carousel__slide {
+      flex: 0 0 calc((100% - (var(--carousel-cols) - 1) * var(--carousel-gap)) / var(--carousel-cols));
+    }
+  }
+
+  /* Botões Anterior / Próximo */
+  .c-carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-xs);
+    margin-top: var(--sp-xs);
+  }
+
+  .c-carousel__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    padding-inline: var(--sp-xs);
+    background: var(--color-bg-surface);
+    color: var(--color-text-main);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+
+  .c-carousel__btn:hover {
+    background: var(--color-bg-alt);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  /* Indicadores (dots) */
+  .c-carousel__dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-xs);
+  }
+
+  .c-carousel__dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--color-text-muted);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .c-carousel__dot:is(.is-active, [aria-current="true"]) {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    transform: scale(1.15);
+  }
+
+  /* Mini-thumbs abaixo da imagem principal */
+  .c-carousel__thumbs {
+    display: flex;
+    gap: var(--sp-xs);
+    overflow-x: auto;
+    padding-block: 0.25rem;
+    scrollbar-width: thin;
+  }
+
+  .c-carousel__thumb {
+    flex: 0 0 clamp(4rem, 16vw, 6.5rem);
+    aspect-ratio: 16 / 10;
+    padding: 0.15rem;
+    background: var(--color-bg-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.65;
+    transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .c-carousel__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  .c-carousel__thumb:hover {
+    opacity: 0.9;
+  }
+
+  .c-carousel__thumb:is(.is-active, [aria-current="true"]) {
+    opacity: 1;
+    border-color: var(--color-primary);
+  }
+
+  /* ==========================================================================
      7. VALIDAÇÃO DE FORMULÁRIO
      --------------------------------------------------------------------------
      :user-valid / :user-invalid reagem só DEPOIS da primeira interação do
@@ -590,8 +749,8 @@
      8.1 LOGO CHIP + ESTEIRA DE LOGOS (marquee)
      --------------------------------------------------------------------------
      A esteira é 100% CSS, sem JS — é um caso diferente do carrossel por
-     clique (data-carousel-prev/next, ainda pendente de CSS). Para logos
-     deslizando sem controle manual, @keyframes puro é mais simples e leve.
+     clique (data-carousel-prev/next). Para logos deslizando sem controle
+     manual, @keyframes puro é mais simples e leve.
      ========================================================================== */
   .logo-chip {
     width: 100%;
